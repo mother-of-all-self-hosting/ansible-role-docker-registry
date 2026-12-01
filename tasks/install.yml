@@ -144,6 +144,9 @@
       dst: "{{ docker_registry_identifier }}-garbage-collect.timer"
   register: docker_registry_systemd_service_result
 
+- name: Determine whether Distribution Registry container is stale
+  ansible.builtin.include_tasks: "{{ role_path }}/tasks/util/determine_container_staleness.yml"
+
 - name: Determine whether Distribution Registry needs a restart
   ansible.builtin.set_fact:
     docker_registry_restart_necessary: >-
@@ -155,4 +158,5 @@
         or docker_registry_network_creation_result_ansible_module.changed | default(false)
         or docker_registry_network_creation_result_command.changed | default(false)
         or docker_registry_systemd_service_result.changed | default(false)
+        or docker_registry_container_stale | bool
       }}
